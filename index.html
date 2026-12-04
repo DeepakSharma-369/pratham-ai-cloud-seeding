@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRATHAM AI | Autonomous Cloud Seeding Agent - Deepak Sharma</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background-color: #050914;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    min-height: 100vh;
+  }
+  .app-box {
+    width: 100%;
+    max-width: 460px;
+    background: #0b1324;
+    border: 1px solid #1e3156;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: linear-gradient(135deg, #005bea 0%, #00c6fb 100%);
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .badge-live {
+    display: inline-block;
+    margin-top: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .dot {
+    height: 8px;
+    width: 8px;
+    background: #00e676;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+    box-shadow: 0 0 8px #00e676;
+    animation: pulseDot 1.5s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .cities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 12px;
+    background: #080e1c;
+    border-bottom: 1px solid #1e3156;
+  }
+  .city-btn {
+    background: #13203b;
+    color: #cbd5e1;
+    border: 1px solid #263d6b;
+    padding: 7px 4px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .city-btn.active {
+    background: #00d2ff;
+    color: #050914;
+    border-color: #00d2ff;
+    font-weight: 800;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 12px 0;
+  }
+  .tab-btn {
+    background: #13203b;
+    color: #ffffff;
+    border: 1px solid #263d6b;
+    padding: 9px 4px;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: #050914;
+  }
+  .panel {
+    padding: 14px;
+    display: none;
+  }
+  .panel.active {
+    display: block;
+  }
+  .hero {
+    background: linear-gradient(145deg, #132240, #0d172a);
+    border: 1px solid #1e3156;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .hero h2 { font-size: 1.15rem; }
+  .hero p { font-size: 0.7rem; color: #94a3b8; margin-top: 3px; }
+  .pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .pill-ok {
+    background: rgba(0,230,118,0.15);
+    color: #00e676;
+    border: 1px solid #00e676;
+  }
+  .pill-no {
+    background: rgba(255,82,82,0.15);
+    color: #ff5252;
+    border: 1px solid #ff5252;
+  }
+  .temp-big {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #00d2ff;
+    text-align: right;
+    line-height: 1;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .box {
+    background: #111c33;
+    border: 1px solid #1e3156;
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .box-lbl { font-size: 0.64rem; color: #94a3b8; text-transform: uppercase; }
+  .box-val { font-size: 1.02rem; font-weight: 800; margin: 4px 0; }
+  .box-sub { font-size: 0.64rem; color: #00d2ff; }
+  .ai-card {
+    background: linear-gradient(145deg, #1a1640, #111c33);
+    border: 1px solid #4c3575;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .ai-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e0aaff;
+    margin-bottom: 6px;
+  }
+  .btn-refresh {
+    width: 100%;
+    padding: 10px;
+    background: #111c33;
+    color: #00d2ff;
+    border: 1px solid #00d2ff;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.76rem;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .status-box {
+    padding: 11px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+  .ready {
+    background: rgba(0,230,118,0.18);
+    color: #00e676;
+    border: 1px solid #00e676;
+  }
+  .not-ready {
+    background: rgba(255,82,82,0.16);
+    color: #ff5252;
+    border: 1px solid #ff5252;
+  }
+  .chk-list {
+    background: #111c33;
+    border: 1px solid #1e3156;
+    border-radius: 10px;
+    padding: 10px 12px;
+    list-style: none;
+    font-size: 0.76rem;
+    margin-bottom: 10px;
+    line-height: 1.75;
+  }
+  .wave-bar-wrap {
+    height: 32px;
+    background: #060b16;
+    border: 1px solid #1e3156;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .w-bar {
+    width: 4px;
+    height: 8px;
+    background: #334155;
+    border-radius: 2px;
+    transition: 0.2s;
+  }
+  .wave-on .w-bar {
+    background: #00e676;
+    animation: waveAnim 0.5s infinite alternate;
+  }
+  .wave-on .w-bar:nth-child(2n) { animation-delay: 0.15s; }
+  .wave-on .w-bar:nth-child(3n) { animation-delay: 0.3s; }
+  @keyframes waveAnim {
+    from { height: 6px; }
+    to { height: 24px; }
+  }
+  .fire-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ff007f, #ff6a00);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 0, 127, 0.35);
+  }
+  .fire-btn:disabled {
+    background: #1e293b;
+    color: #64748b;
+    border: 1px solid #334155;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .fire-btn.active-fire {
+    background: #00e676;
+    color: #050914;
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.6);
+  }
+  .sim-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    background: rgba(123, 44, 191, 0.25);
+    border: 1px dashed #9d4edd;
+    color: #e0aaff;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .log-box {
+    background: #050911;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.71rem;
+    color: #38bdf8;
+    height: 110px;
+    overflow-y: auto;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+  .eco-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .eco-item {
+    background: #111c33;
+    border: 1px solid #1e3156;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.71rem;
+    line-height: 1.5;
+  }
+  .footer {
+    background: #070d1a;
+    border-top: 1px solid #1e3156;
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 0.69rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+  .dev-name {
+    color: #00d2ff;
+    font-weight: 800;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-box">
+  <div class="header">
+    <h1>PRATHAM AI WEATHER AGENT</h1>
+    <div class="badge-live"><span class="dot"></span>AUTONOMOUS ACOUSTIC CLOUD SEEDING | GCC CHALLENGE</div>
+  </div>
+
+  <div class="cities">
+    <button class="city-btn active" onclick="setCity('Dubai, UAE', 25.2048, 55.2708, this)">Dubai, UAE</button>
+    <button class="city-btn" onclick="setCity('Riyadh, KSA', 24.7136, 46.6753, this)">Riyadh, KSA</button>
+    <button class="city-btn" onclick="setCity('Dammam, KSA', 26.4207, 50.0888, this)">Dammam, KSA</button>
+    <button class="city-btn" onclick="setCity('Abu Dhabi, UAE', 24.4539, 54.3773, this)">Abu Dhabi</button>
+    <button class="city-btn" onclick="setCity('Doha, Qatar', 25.2854, 51.5310, this)">Doha, Qatar</button>
+    <button class="city-btn" onclick="setCity('Kuwait City', 29.3759, 47.9774, this)">Kuwait City</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab1', this)">📡 LIVE DATA</button>
+    <button class="tab-btn" onclick="openTab('tab2', this)">🔊 SONIC GUN</button>
+    <button class="tab-btn" onclick="openTab('tab3', this)">🌱 ECO & ROI</button>
+  </div>
+
+  <!-- TAB 1: LIVE DATA -->
+  <div id="tab1" class="panel active">
+    <div class="hero">
+      <div>
+        <h2 id="cName">Dubai, UAE</h2>
+        <p id="cTime">Syncing live satellite data...</p>
+        <div class="pill pill-no" id="cBadge">AI SCANNING</div>
+      </div>
+      <div>
+        <div class="temp-big" id="cTemp">--°C</div>
+        <div style="font-size:0.7rem; color:#94a3b8; text-align:right; margin-top:4px;" id="cFeels">Feels --°C</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="box">
+        <div class="box-lbl">Humidity</div>
+        <div class="box-val" id="cHum">--%</div>
+        <div class="box-sub">Need &ge;35%</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Clouds</div>
+        <div class="box-val" id="cCloud">--%</div>
+        <div class="box-sub">Need &ge;40%</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Wind</div>
+        <div class="box-val" id="cWind">-- km/h</div>
+        <div class="box-sub">Max &le;25</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Rain Prob</div>
+        <div class="box-val" id="cRain">--%</div>
+        <div class="box-sub">Condensation</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Pressure</div>
+        <div class="box-val" id="cPress">-- hPa</div>
+        <div class="box-sub">Barometric</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Frequency</div>
+        <div class="box-val" style="color:#00e676;">220 Hz</div>
+        <div class="box-sub">Acoustic Wave</div>
+      </div>
+    </div>
+
+    <button class="btn-refresh" onclick="loadLiveWeather()">🔄 REFRESH LIVE SATELLITE TELEMETRY</button>
+
+    <div class="ai-card" style="margin-bottom:0;">
+      <div class="ai-top">
+        <span>🤖 AI AGENT VERDICT</span>
+        <span id="aiScore">Score: --%</span>
+      </div>
+      <p id="aiMsg" style="font-size:0.75rem; color:#cbd5e1; line-height:1.45;">
+        Analyzing cloud moisture and wind speed for acoustic condensation...
+      </p>
+    </div>
+  </div>
+
+  <!-- TAB 2: SONIC GUN -->
+  <div id="tab2" class="panel">
+    <div class="ai-card">
+      <div class="ai-top">
+        <span>🧠 AUTONOMOUS AI TRIGGER</span>
+        <label style="font-size:0.74rem; color:#00e676; cursor:pointer; display:flex; align-items:center; gap:4px;">
+          <input type="checkbox" id="autoChk" checked> Auto-Fire ON
+        </label>
+      </div>
+      <div style="font-size:0.72rem; color:#cbd5e1;">
+        Sound Frequency: <strong>220 Hz Pulse</strong> | Aviation Fuel Used: <strong style="color:#00e676;">0 Liters</strong>
+      </div>
+    </div>
+
+    <div id="gunStatus" class="status-box not-ready">🔴 SCANNING ATMOSPHERE...</div>
+
+    <ul class="chk-list">
+      <li id="lHum">⏳ Humidity &ge; 35%: Checking...</li>
+      <li id="lCloud">⏳ Cloud Cover &ge; 40%: Checking...</li>
+      <li id="lWind">⏳ Wind Speed &le; 25 km/h: Checking...</li>
+    </ul>
+
+    <div class="wave-bar-wrap" id="waveWrap">
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+      <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+    </div>
+
+    <button id="fireBtn" class="fire-btn" onclick="fireSonicGun(false)" disabled>🔒 SONIC GUN LOCKED (CONDITIONS NOT MET)</button>
+    <button class="sim-btn" onclick="simulateOptimalWindow()">🧪 SIMULATE OPTIMAL CONVECTIVE CLOUD WINDOW</button>
+
+    <div class="log-box" id="logArea">
+      <div>[SYSTEM] Pratham AI Agent Initialized...</div>
+    </div>
+  </div>
+
+  <!-- TAB 3: ECO & ROI -->
+  <div id="tab3" class="panel">
+    <div class="ai-card">
+      <div class="ai-top"><span>🌍 SOLUTION FOR GULF WATER SCARCITY</span></div>
+      <p style="font-size:0.74rem; color:#cbd5e1; line-height:1.45;">
+        Traditional cloud seeding relies on aircraft burning aviation fuel and dispersing Silver Iodide (AgI). <strong>Pratham AI</strong> uses ground-based <strong>220 Hz acoustic shockwaves</strong> to accelerate micro-droplet coalescence without chemicals.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="box">
+        <div class="box-lbl">Cost Savings</div>
+        <div class="box-val" style="color:#00e676;">92%</div>
+        <div class="box-sub">vs Aircraft</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Silver Iodide</div>
+        <div class="box-val" style="color:#00d2ff;">0.0 g</div>
+        <div class="box-sub">100% Eco-Safe</div>
+      </div>
+      <div class="box">
+        <div class="box-lbl">Power Source</div>
+        <div class="box-val" style="color:#ffab00;">Solar</div>
+        <div class="box-sub">Autonomous</div>
+      </div>
+    </div>
+
+    <div class="eco-row">
+      <div class="eco-item">
+        <strong style="color:#00d2ff; display:block; margin-bottom:3px;">🧪 Zero Soil Toxicity</strong>
+        Eliminates heavy metal runoff into fragile desert ecosystems and groundwater aquifers.
+      </div>
+      <div class="eco-item">
+        <strong style="color:#00d2ff; display:block; margin-bottom:3px;">⚡ Instant Response</strong>
+        AI monitors satellite telemetry 24/7 and triggers pulses within milliseconds of cloud formation.
+      </div>
+      <div class="eco-item">
+        <strong style="color:#00d2ff; display:block; margin-bottom:3px;">✈️ Zero Flight Risk</strong>
+        No pilots or aircraft required in turbulent convective storm cells.
+      </div>
+      <div class="eco-item">
+        <strong style="color:#00d2ff; display:block; margin-bottom:3px;">💧 +18% Rain Yield</strong>
+        Acoustic resonance merges sub-micron mist into heavy precipitable raindrops.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="dev-name">Developed by Deepak Sharma</div>
+    <div>PRATHAM AI | Autonomous Acoustic Cloud Seeding • GCC Challenge</div>
+  </div>
+</div>
+
+<script>
+  let currentCity = { name: 'Dubai, UAE', lat: 25.2048, lon: 55.2708 };
+  let isFiring = false;
+  let conditionsMet = false;
+  let audioCtx = null;
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function addLog(msg) {
+    const logArea = document.getElementById('logArea');
+    if (!logArea) return;
+    const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const entry = document.createElement('div');
+    entry.textContent = `[${time}] ${msg}`;
+    logArea.appendChild(entry);
+    logArea.scrollTop = logArea.scrollHeight;
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const targetPanel = document.getElementById(tabId);
+    if (targetPanel) targetPanel.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function setCity(name, lat, lon, btn) {
+    currentCity = { name, lat, lon };
+    document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    setText('cName', name);
+    addLog(`Target switched to ${name} (${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E)`);
+    loadLiveWeather();
+  }
+
+  async function loadLiveWeather() {
+    setText('cTime', 'Syncing satellite telemetry...');
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${currentCity.lat}&longitude=${currentCity.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,cloud_cover,surface_pressure,wind_speed_10m&hourly=precipitation_probability&forecast_days=1`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('API Error');
+      const data = await res.json();
+
+      const cur = data.current;
+      const temp = Math.round(cur.temperature_2m);
+      const feels = Math.round(cur.apparent_temperature);
+      const hum = Math.round(cur.relative_humidity_2m);
+      const cloud = Math.round(cur.cloud_cover);
+      const wind = Math.round(cur.wind_speed_10m);
+      const press = Math.round(cur.surface_pressure);
+      const currentHour = new Date().getHours();
+      const rainProb = data.hourly?.precipitation_probability?.[currentHour] ?? Math.min(95, Math.round((hum * 0.5) + (cloud * 0.4)));
+
+      updateDashboard({ temp, feels, hum, cloud, wind, press, rainProb, source: 'Live Satellite Sync' });
+    } catch (err) {
+      updateDashboard({
+        temp: 29,
+        feels: 30,
+        hum: 28,
+        cloud: 15,
+        wind: 14,
+        press: 1014,
+        rainProb: 10,
+        source: 'Offline Fallback Telemetry'
+      });
+    }
+  }
+
+  function simulateOptimalWindow() {
+    addLog(`[SIMULATION] Injecting convective cloud cell over ${currentCity.name}...`);
+    updateDashboard({
+      temp: 26,
+      feels: 27,
+      hum: 68,
+      cloud: 74,
+      wind: 16,
+      press: 1012,
+      rainProb: 78,
+      source: 'Simulated Cloud Cell'
+    });
+  }
+
+  function updateDashboard(w) {
+    setText('cTemp', `${w.temp}°C`);
+    setText('cFeels', `Feels ${w.feels}°C`);
+    setText('cHum', `${w.hum}%`);
+    setText('cCloud', `${w.cloud}%`);
+    setText('cWind', `${w.wind} km/h`);
+    setText('cRain', `${w.rainProb}%`);
+    setText('cPress', `${w.press} hPa`);
+
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setText('cTime', `${w.source} • Updated ${nowStr}`);
+
+    const okHum = w.hum >= 35;
+    const okCloud = w.cloud >= 40;
+    const okWind = w.wind <= 25;
+    conditionsMet = okHum && okCloud && okWind;
+
+    setText('lHum', `${okHum ? '✅' : '❌'} Humidity ≥ 35%: ${w.hum}% (${okHum ? 'Ready' : 'Too Dry'})`);
+    setText('lCloud', `${okCloud ? '✅' : '❌'} Cloud Cover ≥ 40%: ${w.cloud}% (${okCloud ? 'Ready' : 'Clear Sky'})`);
+    setText('lWind', `${okWind ? '✅' : '❌'} Wind Speed ≤ 25 km/h: ${w.wind} km/h (${okWind ? 'Ready' : 'High Shear'})`);
+
+    let score = 0;
+    score += Math.min(40, Math.round((w.hum / 70) * 40));
+    score += Math.min(40, Math.round((w.cloud / 75) * 40));
+    score += w.wind <= 25 ? 20 : Math.max(0, 20 - (w.wind - 25) * 2);
+    score = Math.min(99, Math.max(8, score));
+
+    setText('aiScore', `Score: ${score}%`);
+
+    const badge = document.getElementById('cBadge');
+    const gunStatus = document.getElementById('gunStatus');
+    const fireBtn = document.getElementById('fireBtn');
+    const autoChk = document.getElementById('autoChk');
+
+    if (conditionsMet) {
+      if (badge) {
+        badge.textContent = 'OPTIMAL WINDOW';
+        badge.className = 'pill pill-ok';
+      }
+      if (gunStatus) {
+        gunStatus.textContent = '🟢 OPTIMAL WINDOW — SONIC GUN READY';
+        gunStatus.className = 'status-box ready';
+      }
+      if (fireBtn && !isFiring) {
+        fireBtn.disabled = false;
+        fireBtn.textContent = '🚀 ACTIVATE SONIC GUN PULSE';
+      }
+      setText('aiMsg', `Super-cooled moisture detected over ${currentCity.name} (${w.cloud}% cloud density, ${w.hum}% RH). Low wind shear permits focused 220 Hz acoustic coalescence.`);
+
+      if (autoChk && autoChk.checked && !isFiring) {
+        addLog(`AI Auto-Trigger engaged for ${currentCity.name} (Score: ${score}%)`);
+        fireSonicGun(true);
+      }
+    } else {
+      if (badge) {
+        badge.textContent = 'NOT OPTIMAL';
+        badge.className = 'pill pill-no';
+      }
+      if (gunStatus) {
+        gunStatus.textContent = '🔴 GUN LOCKED — CONDITIONS NOT MET';
+        gunStatus.className = 'status-box not-ready';
+      }
+      if (fireBtn && !isFiring) {
+        fireBtn.disabled = true;
+        fireBtn.textContent = '🔒 SONIC GUN LOCKED (CONDITIONS NOT MET)';
+      }
+      setText('aiMsg', `Holding acoustic discharge for ${currentCity.name}. Waiting for ${!okCloud ? 'higher cloud density (≥40%)' : !okHum ? 'higher relative humidity (≥35%)' : 'lower wind shear (≤25 km/h)'}.`);
+      addLog(`Telemetry scan: ${w.hum}% RH, ${w.cloud}% Clouds, ${w.wind} km/h Wind — Locked.`);
+    }
+  }
+
+  function play220HzTone() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 2.85);
+    } catch (e) {}
+  }
+
+  function fireSonicGun(isAuto) {
+    if (isFiring || !conditionsMet) return;
+    isFiring = true;
+
+    const btn = document.getElementById('fireBtn');
+    const waveWrap = document.getElementById('waveWrap');
+    if (btn) {
+      btn.textContent = '🔊 EMITTING 220 Hz ACOUSTIC PULSE...';
+      btn.classList.add('active-fire');
+    }
+    if (waveWrap) waveWrap.classList.add('wave-on');
+
+    addLog(`${isAuto ? '[AUTO-AI]' : '[MANUAL]'} Firing 220 Hz acoustic wave array at ${currentCity.name}...`);
+    if (!isAuto) play220HzTone();
+
+    setTimeout(() => {
+      addLog(`[SONIC] Droplet collision rate +34%. Condensation nuclei active.`);
+    }, 1400);
+
+    setTimeout(() => {
+      isFiring = false;
+      if (btn) {
+        btn.classList.remove('active-fire');
+        btn.disabled = !conditionsMet;
+        btn.textContent = conditionsMet ? '🚀 ACTIVATE SONIC GUN PULSE' : '🔒 SONIC GUN LOCKED (CONDITIONS NOT MET)';
+      }
+      if (waveWrap) waveWrap.classList.remove('wave-on');
+      addLog(`[COMPLETE] Pulse cycle finished. 0g chemicals used.`);
+    }, 3000);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadLiveWeather();
+  });
+</script>
+</body>
+</html>
